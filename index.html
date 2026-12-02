@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Üretim Takip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Üretim Takip</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#15283d;--muted:#718096;--line:#e4eaf1;--blue:#1769aa;--green:#16865b;--orange:#c87516;--red:#c34242}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{background:#10243a;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px;position:sticky;top:0;z-index:5}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:21px;margin:0}header small{color:#c3d4e5}
+main{max-width:900px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{font-size:22px}
+.filters{display:flex;gap:7px;overflow:auto;margin:10px 0}.chip{border:1px solid var(--line);background:#fff;border-radius:22px;padding:8px 13px;white-space:nowrap;color:var(--ink)}.chip.active{background:#dcecf9;border-color:#9bc8e8;color:#104e7d;font-weight:700}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;padding:11px;border:1px solid #d5dee8;border-radius:10px;background:#fff;color:var(--ink)}textarea{min-height:75px;resize:vertical}label{display:block;font-size:13px;color:#526477;margin:10px 0 5px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.machine{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px;min-width:0;text-align:left;color:var(--ink);box-shadow:0 2px 6px #1d355710}.machine:active{transform:scale(.99)}.mhead{display:flex;justify-content:space-between;align-items:center;gap:6px}.mname{font-weight:750;font-size:15px}.group{font-size:10px;color:var(--muted);margin-top:3px}.dot{width:9px;height:9px;border-radius:50%;background:#aab4c0;flex:none}.dot.green{background:#18a36b}.dot.orange{background:#d68a27}.dot.blue{background:#438ac2}.prod{font-weight:650;margin-top:12px;min-height:34px;overflow-wrap:anywhere}.meta{font-size:11px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.status{font-size:11px;font-weight:700;margin-top:10px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--blue);color:white;font-weight:650}.btn.secondary{background:#e6eef6;color:#174d76}.btn.danger{background:#fbe9e9;color:#9c2f2f}.btn.full{width:100%}.section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.section h3{margin:0 0 8px;font-size:15px}.hidden{display:none!important}.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:6}.tab{border:0;background:transparent;color:#748397;padding:7px 2px;font-size:11px}.tab b{display:block;font-size:19px;margin-bottom:2px}.tab.active{color:#1769aa;font-weight:750}.viewtitle{font-size:19px;font-weight:750;margin:6px 0 12px}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.record{border-top:1px solid var(--line);padding:11px 0}.record:first-child{border-top:0}.record strong{display:block}.muted{color:var(--muted);font-size:12px}.modal{position:fixed;inset:0;background:#07162688;z-index:20;display:flex;align-items:flex-end;justify-content:center}.sheet{background:var(--bg);width:100%;max-width:720px;max-height:94dvh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom))}.sheethead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-16px;background:var(--bg);padding:4px 0 12px;z-index:2}.sheethead h2{font-size:18px;margin:0}.close{border:0;border-radius:50%;width:34px;height:34px;background:#e2e9f0;font-size:20px}.notice{background:#fff7df;border:1px solid #f1d58d;padding:10px;border-radius:10px;font-size:12px;color:#72521a;margin:10px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet{border-radius:18px;margin:auto;max-height:88dvh}.modal{align-items:center;padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="headrow"><div><h1>Üretim Takip</h1><small id="subtitle">Tezgâh ve üretim kayıtları</small></div><button class="btn secondary" onclick="openMachineForm()">＋ Tezgâh</button></div></header>
+<main>
+<section id="dashboard">
+<div class="stats">
+<div class="stat"><span>Aktif tezgâh</span><b id="sMachines">0</b></div>
+<div class="stat"><span>Üretimde</span><b id="sRunning">0</b></div>
+<div class="stat"><span>Bugün sağlam</span><b id="sGood">0</b></div>
+</div>
+<input id="search" placeholder="Tezgâh, ürün, TR kodu veya operatör ara" oninput="renderMachines()">
+<div class="filters" id="filters"></div>
+<div class="grid" id="machines"></div>
+</section>
+<section id="history" class="hidden">
+<div class="viewtitle">Üretim geçmişi</div>
+<input id="historySearch" placeholder="Tezgâh, TR kodu, operatör ara" oninput="renderHistory()">
+<div class="section" id="historyList"></div>
+</section>
+<section id="reports" class="hidden">
+<div class="viewtitle">Raporlar</div>
+<div class="section" id="reportBody"></div>
+<div class="toolbar"><button class="btn" onclick="exportCSV()">Excel için CSV indir</button><button class="btn secondary" onclick="backup()">Yedek al</button></div>
+<div class="section"><h3>Yedeği geri yükle</h3><input type="file" accept="application/json" id="restoreFile" onchange="restoreBackup(event)"></div>
+</section>
+<section id="settings" class="hidden">
+<div class="viewtitle">Tezgâh ayarları</div>
+<div class="notice">Başlangıçta örnek olarak 20 CNC, 15 Gozio ve 7 Transfer tezgâhı eklenir. Gerçek listenize göre düzenleyin. Veriler yalnızca bu cihazın tarayıcı deposunda tutulur.</div>
+<div class="toolbar"><button class="btn" onclick="openMachineForm()">＋ Tezgâh ekle</button><button class="btn secondary" onclick="backup()">Verileri yedekle</button></div>
+<div class="section" id="machineSettings"></div>
+</section>
+</main>
+<nav class="bottom">
+<button class="tab active" data-tab="dashboard" onclick="showTab('dashboard',this)"><b>▦</b>Tezgâhlar</button>
+<button class="tab" data-tab="history" onclick="showTab('history',this)"><b>◷</b>Geçmiş</button>
+<button class="tab" data-tab="reports" onclick="showTab('reports',this)"><b>▤</b>Raporlar</button>
+<button class="tab" data-tab="settings" onclick="showTab('settings',this)"><b>⚙</b>Ayarlar</button>
+</nav>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="sheethead"><h2 id="modalTitle"></h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<script>
+const KEY='uretim-takip-v1';
+let db=loadDB(), filter='Tümü', selectedMachine=null;
+function loadDB(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.machines))return x}catch(e){};const machines=[];for(let i=1;i<=20;i++)machines.push({id:uid(),name:`CNC-${String(i).padStart(2,'0')}`,group:'CNC',active:true});for(let i=1;i<=15;i++)machines.push({id:uid(),name:`GOZIO-${String(i).padStart(2,'0')}`,group:'Gozio',active:true});for(let i=1;i<=7;i++)machines.push({id:uid(),name:`TRANSFER-${String(i).padStart(2,'0')}`,group:'Transfer',active:true});return {machines,productions:[],downtimes:[],scraps:[]}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function today(){return new Date().toISOString().slice(0,10)}
+function dateFmt(v){return v?new Date(v).toLocaleDateString('tr-TR'):'—'}
+function timeNow(){const d=new Date();return d.toTimeString().slice(0,5)}
+function latest(m){return db.productions.filter(r=>r.machineId===m.id).sort((a,b)=>b.createdAt-a.createdAt)[0]}
+function renderAll(){renderMachines();renderHistory();renderReports();renderSettings()}
+function renderMachines(){
+ const q=(document.getElementById('search')?.value||'').toLocaleLowerCase('tr');
+ const ms=db.machines.filter(m=>(filter==='Tümü'||m.group===filter)&&[m.name,m.group,latest(m)?.product,latest(m)?.tr,latest(m)?.operator].join(' ').toLocaleLowerCase('tr').includes(q));
+ document.getElementById('sMachines').textContent=db.machines.filter(m=>m.active).length;
+ document.getElementById('sRunning').textContent=db.productions.filter(r=>r.status==='Üretimde').length;
+ document.getElementById('sGood').textContent=db.productions.filter(r=>r.date===today()).reduce((a,r)=>a+(+r.good||0),0);
+ document.getElementById('filters').innerHTML=['Tümü','CNC','Gozio','Transfer'].map(g=>`<button class="chip ${filter===g?'active':''}" onclick="filter='${g}';renderMachines()">${g}</button>`).join('');
+ document.getElementById('machines').innerHTML=ms.map(m=>{const r=latest(m),st=r?.status||'Kayıt yok',cl=st==='Üretimde'?'green':st==='Duruş'?'orange':st==='Tamamlandı'?'blue':'';return `<button class="machine" onclick="openMachine('${m.id}')"><div class="mhead"><span class="mname">${esc(m.name)}</span><i class="dot ${cl}"></i></div><div class="group">${esc(m.group.toUpperCase())}</div><div class="prod">${esc(r?.product||'Ürün girilmedi')}</div><div class="meta">${r?.tr?'TR: '+esc(r.tr):'TR kodu yok'}</div><div class="meta">${esc(r?.operator||'Operatör atanmadı')}</div><div class="status" style="color:${cl==='green'?'#16865b':cl==='orange'?'#c87516':cl==='blue'?'#438ac2':'#718096'}">${esc(st)}</div></button>`}).join('')||'<div class="section">Eşleşen tezgâh bulunamadı.</div>';
+}
+function showTab(id,el){['dashboard','history','reports','settings'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===el));renderAll()}
+function modal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modal').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal').classList.add('hidden');selectedMachine=null}
+function openMachine(id){const m=db.machines.find(x=>x.id===id);if(!m)return;selectedMachine=id;const r=latest(m);const hist=db.productions.filter(x=>x.machineId===id).sort((a,b)=>b.createdAt-a.createdAt);modal(m.name,`
+<div class="section"><h3>Son kayıt</h3><b>${esc(r?.product||'Henüz üretim kaydı yok')}</b><div class="muted">TR: ${esc(r?.tr||'—')} · Operatör: ${esc(r?.operator||'—')}</div><div class="muted">Durum: ${esc(r?.status||'Kayıt yok')}</div></div>
+<div class="toolbar"><button class="btn" onclick="productionForm('${id}')">＋ Üretim kaydı</button><button class="btn secondary" onclick="downtimeForm('${id}')">Duruş / arıza</button><button class="btn secondary" onclick="scrapForm('${id}')">Fire kaydı</button></div>
+<div class="section"><h3>Üretim geçmişi (${hist.length})</h3>${hist.map(x=>`<div class="record"><strong>${esc(x.product)} · TR ${esc(x.tr)}</strong><div class="muted">${esc(x.operator)} · ${dateFmt(x.date)} · ${x.shift}. vardiya</div><div class="muted">Sağlam ${x.good} · Fire ${x.scrap} · ${esc(x.status)}</div><div class="muted">${esc(x.start||'')} – ${esc(x.end||'')}</div></div>`).join('')||'<div class="muted">Kayıt yok.</div>'}</div>
+<div class="section"><h3>Bu tezgâhın duruş kayıtları</h3>${db.downtimes.filter(x=>x.machineId===id).slice().reverse().map(x=>`<div class="record"><strong>${esc(x.reason)}</strong><div class="muted">TR ${esc(x.tr)} · ${dateFmt(x.date)} · ${esc(x.start)}–${esc(x.end||'Devam ediyor')}</div><div>${esc(x.note)}</div></div>`).join('')||'<div class="muted">Duruş kaydı yok.</div>'}</div>
+`)}
+function field(label,name,type='text',value='',attrs=''){return `<label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${attrs}>`}
+function selectField(label,name,opts,selected){return `<label>${label}</label><select name="${name}">${opts.map(o=>`<option ${o===selected?'selected':''}>${esc(o)}</option>`).join('')}</select>`}
+function productionForm(id){const m=db.machines.find(x=>x.id===id);modal('Üretim kaydı',`<form id="prodForm" onsubmit="saveProduction(event,'${id}')">
+<div class="section"><b>${esc(m.name)}</b>
+${field('Operatör adı','operator')}${field('Ürün / parça adı','product')}${field('TR kodu / sipariş kodu','tr')}${field('Sipariş adedi','orderQty','number','0','min="0"')}
+<div class="row"><div>${field('Sağlam üretilen adet','good','number','0','min="0"')}</div><div>${field('Fire adedi','scrap','number','0','min="0"')}</div></div>
+${selectField('Vardiya','shift',['1','2','3'],'1')}
+<div class="row"><div>${field('Tarih','date','date',today())}</div><div>${field('Durum','status','text','Üretimde','list="statuses"')}</div></div><datalist id="statuses"><option>Üretimde</option><option>Duruş</option><option>Bekliyor</option><option>Tamamlandı</option></datalist>
+<div class="row"><div>${field('Başlama saati','start','time',timeNow())}</div><div>${field('Bitiş saati','end','time','')}</div></div>
+${field('Not','note')}</div><button class="btn full">Kaydı kaydet</button></form>`)}
+function saveProduction(e,id){e.preventDefault();const f=new FormData(e.target);db.productions.push({id:uid(),machineId:id,operator:f.get('operator'),product:f.get('product'),tr:f.get('tr'),orderQty:+f.get('orderQty'),good:+f.get('good'),scrap:+f.get('scrap'),shift:f.get('shift'),date:f.get('date'),start:f.get('start'),end:f.get('end'),status:f.get('status')||'Üretimde',note:f.get('note'),createdAt:Date.now()});save();closeModal()}
+function downtimeForm(id){modal('Duruş / arıza kaydı',`<form onsubmit="saveDowntime(event,'${id}')"><div class="section">${field('TR kodu','tr')}${selectField('Duruş nedeni','reason',['Mekanik arıza','Elektrik arızası','Takım kırılması','Takım değişimi','Ayar / bağlama','Malzeme bekleme','Operatör kaynaklı','Diğer'],'Mekanik arıza')}<div class="row"><div>${field('Tarih','date','date',today())}</div><div>${field('Başlangıç','start','time',timeNow())}</div></div>${field('Bitiş saati (boşsa devam ediyor)','end','time','') }<label>Açıklama</label><textarea name="note"></textarea></div><button class="btn full">Duruşu kaydet</button></form>`)}
+function saveDowntime(e,id){e.preventDefault();const f=new FormData(e.target);db.downtimes.push({id:uid(),machineId:id,tr:f.get('tr'),reason:f.get('reason'),date:f.get('date'),start:f.get('start'),end:f.get('end'),note:f.get('note'),createdAt:Date.now()});save();closeModal()}
+function scrapForm(id){modal('Fire kaydı',`<form onsubmit="saveScrap(event,'${id}')"><div class="section">${field('TR kodu','tr')}${field('Fire adedi','qty','number','1','min="1"')}${selectField('Fire nedeni','reason',['Ölçü hatası','Yüzey hatası','Çapak','Takım kaynaklı','Malzeme hatası','Diğer'],'Ölçü hatası')}<label>Açıklama</label><textarea name="note"></textarea></div><button class="btn full">Fireyi kaydet</button></form>`)}
+function saveScrap(e,id){e.preventDefault();const f=new FormData(e.target);db.scraps.push({id:uid(),machineId:id,tr:f.get('tr'),qty:+f.get('qty'),reason:f.get('reason'),note:f.get('note'),date:today(),createdAt:Date.now()});save();closeModal()}
+function openMachineForm(){modal('Tezgâh ekle',`<form onsubmit="addMachine(event)"><div class="section">${field('Tezgâh adı','name')}${selectField('Grup','group',['CNC','Gozio','Transfer','Diğer'],'CNC')}</div><button class="btn full">Tezgâhı ekle</button></form>`)}
+function addMachine(e){e.preventDefault();const f=new FormData(e.target);db.machines.push({id:uid(),name:f.get('name').trim(),group:f.get('group'),active:true});save();closeModal()}
+function renderHistory(){const q=(document.getElementById('historySearch')?.value||'').toLocaleLowerCase('tr');const a=db.productions.filter(r=>[db.machines.find(m=>m.id===r.machineId)?.name,r.tr,r.operator,r.product].join(' ').toLocaleLowerCase('tr').includes(q)).sort((a,b)=>b.createdAt-a.createdAt);document.getElementById('historyList').innerHTML=a.map(r=>`<div class="record"><strong>${esc(db.machines.find(m=>m.id===r.machineId)?.name||'Silinmiş tezgâh')} · ${esc(r.product)}</strong><div class="muted">TR ${esc(r.tr)} · ${esc(r.operator)} · ${dateFmt(r.date)} · ${r.shift}. vardiya</div><div>Sağlam ${r.good} · Fire ${r.scrap} · ${esc(r.status)}</div><div class="muted">${esc(r.start)}–${esc(r.end||'')}</div></div>`).join('')||'<div class="muted">Henüz üretim kaydı yok.</div>'}
+function renderReports(){const a=db.productions.filter(r=>r.date===today());const good=a.reduce((s,r)=>s+r.good,0),scrap=a.reduce((s,r)=>s+r.scrap,0);const stops=db.downtimes.filter(r=>r.date===today()).length;document.getElementById('reportBody').innerHTML=`<div class="record"><strong>Bugün – ${dateFmt(today())}</strong></div><div class="record">Sağlam üretim <b>${good}</b></div><div class="record">Üretim kayıtlarındaki fire <b>${scrap}</b></div><div class="record">Ayrı fire kayıtları <b>${db.scraps.filter(r=>r.date===today()).reduce((s,r)=>s+r.qty,0)}</b></div><div class="record">Duruş / arıza olayı <b>${stops}</b></div><h3>Operatör bazında sağlam üretim</h3>${Object.entries(a.reduce((o,r)=>(o[r.operator]=(o[r.operator]||0)+r.good,o),{})).map(([n,v])=>`<div class="record">${esc(n)} <b>${v}</b></div>`).join('')||'<div class="muted">Bugün kayıt yok.</div>'}`}
+function renderSettings(){document.getElementById('machineSettings').innerHTML=db.machines.map(m=>`<div class="record"><strong>${esc(m.name)} <span class="muted">(${esc(m.group)})</span></strong><div class="toolbar"><button class="btn secondary" onclick="toggleMachine('${m.id}')">${m.active?'Pasife al':'Aktifleştir'}</button><button class="btn danger" onclick="deleteMachine('${m.id}')">Sil</button></div></div>`).join('')}
+function toggleMachine(id){const m=db.machines.find(x=>x.id===id);m.active=!m.active;save()}
+function deleteMachine(id){if(confirm('Tezgâhı listeden silmek istiyor musunuz? Eski kayıtlar korunur.')){db.machines=db.machines.filter(x=>x.id!==id);save()}}
+function backup(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});download(blob,'uretim-takip-yedek-'+today()+'.json')}
+function restoreBackup(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!Array.isArray(x.machines)||!Array.isArray(x.productions))throw 0;if(confirm('Mevcut kayıtlar yedekten gelen verilerle değiştirilsin mi?')){db=x;save();alert('Yedek geri yüklendi.')}}catch(err){alert('Yedek dosyası okunamadı.')}};reader.readAsText(file)}
+function exportCSV(){const rows=[['Tezgah','Grup','Tarih','Vardiya','Operatör','Ürün','TR kodu','Sipariş adedi','Sağlam adet','Fire','Durum','Başlama','Bitiş','Not']];db.productions.forEach(r=>{const m=db.machines.find(x=>x.id===r.machineId);rows.push([m?.name||'',m?.group||'',r.date,r.shift,r.operator,r.product,r.tr,r.orderQty,r.good,r.scrap,r.status,r.start,r.end,r.note])});const csv='\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'uretim-raporu-'+today()+'.csv')}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,19 @@
+ÜRETİM TAKİP – iPhone web uygulaması (PWA)
+
+Dosyalar:
+- index.html: uygulama
+- manifest.webmanifest: ana ekrana ekleme bilgisi
+- sw.js: çevrimdışı önbellek
+- icon-192.png / icon-512.png: uygulama simgeleri
+
+ÖNEMLİ KURULUM NOTU:
+Ana ekrana gerçek uygulama gibi ekleme ve Service Worker için dosyaların HTTPS üzerinden yayınlanması gerekir. ZIP'i iPhone'da açmak tek başına PWA kurulumunu tamamlamaz. Bu paketi HTTPS destekli statik web barındırma hizmetine yükleyip oluşan https:// adresini Safari'de açın; Paylaş > Ana Ekrana Ekle.
+
+Kullanım:
+- İlk açılışta 20 CNC, 15 Gozio, 7 Transfer örnek tezgâhı gelir.
+- Kartı seçip üretim/duruş/fire kaydı girin.
+- Geçmiş ve rapor sekmelerini kullanın.
+- Raporlardan CSV indirin; yedek al/geri yükle ile JSON yedeği yönetin.
+
+Veri:
+Kayıtlar tarayıcı localStorage alanında bu cihazda tutulur. Tarayıcı verileri temizlenirse veya farklı tarayıcı/cihaz kullanılırsa kayıtlar taşınmaz. Düzenli yedek alın. Bu sürümde sunucuya veri gönderilmez; çoklu cihaz senkronizasyonu yoktur.
