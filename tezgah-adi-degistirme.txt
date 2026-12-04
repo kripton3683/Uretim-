@@ -1,0 +1,38 @@
+ÜRETİM TAKİP – TEZGAH ADI DEĞİŞTİRME EKLEMESİ
+
+GitHub deposundaki index.html dosyasına aşağıdaki 3 düzenlemeyi yapın.
+
+1) index.html içinde şu satırı bulun:
+<div class="toolbar"><button class="btn" onclick="productionForm('${id}')">＋ Üretim kaydı</button>
+
+Bu satırın bulunduğu toolbar bölümünü aşağıdakiyle değiştirin:
+<div class="toolbar"><button class="btn" onclick="productionForm('${id}')">＋ Üretim kaydı</button><button class="btn secondary" onclick="renameMachine('${id}')">Tezgâh adını değiştir</button><button class="btn secondary" onclick="downtimeForm('${id}')">Duruş / arıza</button><button class="btn secondary" onclick="scrapForm('${id}')">Fire kaydı</button></div>
+
+2) index.html içinde şu fonksiyonu bulun:
+function openMachine(id){
+
+Bu fonksiyonun hemen ÜSTÜNE aşağıdaki fonksiyonu ekleyin:
+function renameMachine(id){
+ const m=db.machines.find(x=>x.id===id);
+ if(!m)return;
+ const newName=prompt('Yeni tezgâh adını girin:',m.name);
+ if(newName===null)return;
+ const clean=newName.trim();
+ if(!clean){alert('Tezgâh adı boş olamaz.');return;}
+ const duplicate=db.machines.some(x=>x.id!==id&&x.name.trim().toLocaleLowerCase('tr')===clean.toLocaleLowerCase('tr'));
+ if(duplicate){alert('Bu tezgâh adı zaten kullanılıyor.');return;}
+ m.name=clean;
+ save();
+ openMachine(id);
+}
+
+3) Ayarlar ekranında da değiştirme düğmesi olsun isterseniz, renderSettings() fonksiyonunda şu düğmenin yanına:
+<button class="btn secondary" onclick="machineTechForm('${m.id}')">Teknik bilgiler</button>
+şunu ekleyin:
+<button class="btn secondary" onclick="renameMachine('${m.id}')">Adını değiştir</button>
+
+ÖNEMLİ:
+- Tezgâhın id değeri değişmez.
+- Üretim, duruş, fire ve takım kayıtları machineId üzerinden bağlı kalır.
+- Geçmiş ve CSV raporu makine adını mevcut makine kaydından okuduğu için yeni adı gösterir.
+- Bu bir yama talimatıdır; tek başına index.html yerine yüklenmez. GitHub'da mevcut index.html dosyasının içine uygulanmalıdır.
